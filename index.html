@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nikitha's Book Store - Online E-Commerce</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#fff;padding:16px}
+.container{max-width:900px;margin:auto}
+h1{text-align:center;color:#facc15} .sub{text-align:center;color:#94a3b8;margin:6px 0 14px;font-size:14px}
+.card{background:#1e293b;padding:16px;border-radius:14px;margin-bottom:14px}
+.top{display:flex;gap:8px;flex-wrap:wrap} .top button{flex:1;padding:12px;background:#475569;color:#fff;border:none;border-radius:10px;font-weight:bold;cursor:pointer}
+.top button.active{background:#38bdf8;color:#000}
+input,select{width:100%;padding:12px;border-radius:8px;border:none;outline:none;font-size:15px;margin-top:8px}
+.row{display:flex;gap:8px} .row>*{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.book{background:#334155;padding:14px;border-radius:12px;text-align:center}
+.book img{width:100%;height:140px;object-fit:cover;border-radius:8px;background:#64748b}
+.book h3{font-size:15px;margin:8px 0 4px} .price{color:#facc15;font-weight:bold;font-size:17px}
+button{padding:11px;border:none;border-radius:9px;font-weight:bold;cursor:pointer;margin-top:8px}
+.add{background:#22c55e;color:#fff;width:100%} .buy{background:#38bdf8;width:100%;color:#000}
+.grey{background:#475569;color:#fff} .red{background:#ef4444;color:#fff}
+.small{font-size:12px;color:#94a3b8;line-height:1.6;margin-top:6px}
+.star{color:#facc15;cursor:pointer;font-size:20px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+th,td{border:1px solid #475569;padding:8px;text-align:left}
+.hidden{display:none}
+.review{background:#0f172a;padding:10px;border-radius:8px;margin-top:8px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>📚 Nikitha's Book Store</h1>
+<p class="sub">E-Commerce Web App • Catalog, Cart, Payments & Reviews • Cloud Deployed</p>
+<div class="top">
+<button id="btn-shop" class="active" onclick="show('shop')">🛍️ Shop</button>
+<button id="btn-cart" onclick="show('cart')">🛒 Cart (<span id="cartCount">0</span>)</button>
+<button id="btn-orders" onclick="show('orders')">📦 My Orders</button>
+</div>
+
+<!-- SHOP -->
+<div id="sec-shop">
+<div class="card">
+<input id="search" placeholder="🔍 Search books... Ex: Python, Atomic Habits" oninput="renderBooks()">
+<div class="row"><select id="cat" onchange="renderBooks()"><option value="all">All Categories</option><option>Programming</option><option>Self-Help</option><option>Novel</option><option>Exam</option></select>
+<select id="sort" onchange="renderBooks()"><option value="pop">Popular</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div>
+<div class="grid" id="bookGrid"></div>
+</div>
+<div class="card"><h3>⭐ Customer Reviews</h3><div id="reviewList"></div>
+<label>Your Name</label><input id="revName" placeholder="Nikitha">
+<label>Your Review</label><input id="revText" placeholder="This book is amazing...">
+<div><span class="star" onclick="setStar(1)">★</span><span class="star" onclick="setStar(2)">★</span><span class="star" onclick="setStar(3)">★</span><span class="star" onclick="setStar(4)">★</span><span class="star" onclick="setStar(5)">★</span> <span id="starTxt">Select Rating</span></div>
+<button class="add" onclick="addReview()">Submit Review</button></div>
+</div>
+
+<!-- CART -->
+<div id="sec-cart" class="hidden">
+<div class="card"><h3>🛒 Your Cart</h3><div id="cartList"></div><div id="cartTotal" style="font-size:18px;font-weight:bold;color:#facc15;margin-top:10px"></div></div>
+<div class="card"><h3>💳 Checkout & Payment</h3>
+<label>Full Name</label><input id="custName" placeholder="Nikitha">
+<label>Address</label><input id="addr" placeholder="Hyderabad, Telangana">
+<label>Phone</label><input id="phone" placeholder="9XXXXXXXXX" maxlength="10">
+<label>Payment Method</label><select id="payMethod" onchange="togglePay()"><option value="upi">UPI</option><option value="card">Card</option><option value="cod">Cash on Delivery</option></select>
+<div id="upiDiv"><label>UPI ID</label><input id="upiId" placeholder="nikitha@okhdfc"></div>
+<div id="cardDiv" class="hidden"><label>Card Number (16 digits)</label><input id="cardNo" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+<p id="payErr" style="color:#fca5a5;font-size:13px;margin-top:6px"></p>
+<button class="buy" onclick="checkout()">Pay & Place Order 🔒</button>
+<p class="small">Demo Payment - No real money. Gateway Ready: Razorpay / Stripe. Every order gets Order ID + Audit Log.</p></div>
+</div>
+
+<!-- ORDERS -->
+<div id="sec-orders" class="hidden">
+<div class="card"><h3>📦 My Orders</h3><div id="orderList"></div><button class="grey" onclick="clearOrders()">Clear Orders</button></div>
+</div>
+
+<div class="card"><h3>☁️ How This App Works (Cloud)</h3><p class="small" style="color:#cbd5e1">
+<b>Catalog:</b> Books stored as JSON - In real app, DB (MongoDB / Firebase / DynamoDB)<br>
+<b>Cart:</b> Saved in LocalStorage - In real app, User account + DB<br>
+<b>Payment:</b> UPI / Card validation - Gateway integration point in checkout()<br>
+<b>Reviews:</b> Rating + Review workflow - Stored & displayed instantly<br>
+<b>Deployment:</b> GitHub Pages / AWS S3 + CloudFront + CDN - Scalable E-Commerce
+</p></div>
+</div>
+
+<script>
+let books=[
+{id:1,title:"Python Programming",author:"Guido Van",price:499,old:799,cat:"Programming",img:"https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=400",rating:4.8,reviews:124},
+{id:2,title:"Atomic Habits",author:"James Clear",price:299,old:499,cat:"Self-Help",img:"https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400",rating:4.9,reviews:210},
+{id:3,title:"Cloud Computing Basics",author:"Nikitha",price:399,old:699,cat:"Programming",img:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400",rating:5.0,reviews:89},
+{id:4,title:"The Alchemist",author:"Paulo Coelho",price:249,old:399,cat:"Novel",img:"https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400",rating:4.7,reviews:180},
+{id:5,title:"Rich Dad Poor Dad",author:"Robert Kiyosaki",price:279,old:450,cat:"Self-Help",img:"https://images.unsplash.com/photo-1592493257517-e8f1c0f4b24c?w=400",rating:4.6,reviews:156},
+{id:6,title:"TS EAMCET Guide",author:"Telugu Academy",price:599,old:999,cat:"Exam",img:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400",rating:4.5,reviews:98}
+];
+let cart=JSON.parse(localStorage.getItem('book_cart')||'[]');
+let reviews=JSON.parse(localStorage.getItem('book_reviews')||'[]');
+let curStar=5;
+function show(sec){
+ ['shop','cart','orders'].forEach(s=>{document.getElementById('sec-'+s).classList.toggle('hidden',s!==sec); document.getElementById('btn-'+s).classList.toggle('active',s===sec);});
+ if(sec==='cart') renderCart(); if(sec==='orders') renderOrders();
+}
+function renderBooks(){
+ let q=document.getElementById('search').value.toLowerCase(), cat=document.getElementById('cat').value, sort=document.getElementById('sort').value;
+ let list=books.filter(b=>(cat==='all'||b.cat===cat)&&(b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)));
+ if(sort==='low') list.sort((a,b)=>a.price-b.price); if(sort==='high') list.sort((a,b)=>b.price-a.price);
+ document.getElementById('bookGrid').innerHTML=list.map(b=>`<div class="book"><img src="${b.img}"><h3>${b.title}</h3><p class="small">${b.author} • ${b.cat}</p><p>⭐ ${b.rating} (${b.reviews})</p><p class="price">₹${b.price} <s style="color:#94a3b8;font-size:13px">₹${b.old}</s></p><button class="add" onclick="addToCart(${b.id})">Add to Cart 🛒</button></div>`).join('')||"<p>No books found!</p>";
+ renderReviews();
+}
+function addToCart(id){ cart.push(id); localStorage.setItem('book_cart',JSON.stringify(cart)); updateCount(); alert("Added to Cart! 🛒"); }
+function updateCount(){ document.getElementById('cartCount').innerText=cart.length; }
+function renderCart(){
+ if(cart.length===0){document.getElementById('cartList').innerHTML="<p>Cart is empty! Go to Shop.</p>"; document.getElementById('cartTotal').innerText=""; return;}
+ let items=cart.map(id=>books.find(b=>b.id===id)); let total=items.reduce((s,b)=>s+b.price,0), del=total>500?0:40;
+ let html="<table><tr><th>Book</th><th>Price</th><th></th></tr>"+items.map((b,i)=>`<tr><td>${b.title}</td><td>₹${b.price}</td><td><button class="red" onclick="removeItem(${i})">Remove</button></td></tr>`).join('')+"</table>";
+ document.getElementById('cartList').innerHTML=html;
+ document.getElementById('cartTotal').innerHTML=`Subtotal: ₹${total}<br>Delivery: ₹${del} (FREE above ₹500)<br>Total: ₹${total+del}`;
+}
+function removeItem(i){ cart.splice(i,1); localStorage.setItem('book_cart',JSON.stringify(cart)); updateCount(); renderCart(); }
+function togglePay(){ let m=document.getElementById('payMethod').value; document.getElementById('upiDiv').classList.toggle('hidden',m!=='upi'); document.getElementById('cardDiv').classList.toggle('hidden',m!=='card'); }
+function checkout(){
+ let name=document.getElementById('custName').value.trim(), phone=document.getElementById('phone').value.trim(), method=document.getElementById('payMethod').value, err=document.getElementById('payErr');
+ if(cart.length===0){err.innerText="⚠ Cart is empty!";return;}
+ if(!name){err.innerText="⚠ Enter your name!";return;}
+ if(!/^[6-9]\d{9}$/.test(phone)){err.innerText="⚠ Enter valid 10-digit phone!";return;}
+ if(method==='upi' && !/^[\w.\-]{2,}@[a-z]{2,}$/.test(document.getElementById('upiId').value)){err.innerText="⚠ Enter valid UPI ID!";return;}
+ if(method==='card' && document.getElementById('cardNo').value.replace(/\s/g,'').length!==16){err.innerText="⚠ Enter 16-digit card!";return;}
+ let items=cart.map(id=>books.find(b=>b.id===id)); let total=items.reduce((s,b)=>s+b.price,0)+(totalCalc()>500?0:40);
+ let order={id:"ORD"+Math.floor(100000+Math.random()*900000), txn:"TXN"+Date.now(), items:items.map(b=>b.title).join(', '), total, method, name, time:new Date().toLocaleString(), status:"Confirmed"};
+ let all=JSON.parse(localStorage.getItem('book_orders')||'[]'); all.push(order); localStorage.setItem('book_orders',JSON.stringify(all));
+ cart=[]; localStorage.setItem('book_cart',JSON.stringify(cart)); updateCount();
+ alert("✅ Order Placed! Order ID: "+order.id+" | Amount: ₹"+order.total); show('orders');
+}
+function totalCalc(){ return cart.map(id=>books.find(b=>b.id===id)).reduce((s,b)=>s+b.price,0); }
+function renderOrders(){
+ let all=JSON.parse(localStorage.getItem('book_orders')||'[]');
+ if(all.length===0){document.getElementById('orderList').innerHTML="<p>No orders yet.</p>";return;}
+ document.getElementById('orderList').innerHTML="<table><tr><th>Order ID</th><th>Items</th><th>Total</th><th>Status</th></tr>"+all.map(o=>`<tr><td>${o.id}<br><small>${o.time}</small></td><td>${o.items}</td><td>₹${o.total}<br>${o.method}</td><td>✅ ${o.status}</td></tr>`).join('')+"</table>";
+}
+function clearOrders(){localStorage.removeItem('book_orders'); renderOrders();}
+function setStar(n){curStar=n; document.getElementById('starTxt').innerText=n+" Star Rating";}
+function addReview(){
+ let n=document.getElementById('revName').value.trim(), t=document.getElementById('revText').value.trim();
+ if(!n||!t){alert("Enter name & review!");return;}
+ reviews.push({n,t,star:curStar}); localStorage.setItem('book_reviews',JSON.stringify(reviews)); document.getElementById('revName').value=""; document.getElementById('revText').value=""; renderReviews();
+}
+function renderReviews(){
+ let def=[{n:"Priya",t:"Super fast delivery! Book quality amazing.",star:5},{n:"Sai",t:"Best price for Python book. Highly recommended!",star:5}];
+ let all=[...def,...reviews];
+ document.getElementById('reviewList').innerHTML=all.map(r=>`<div class="review"><b>${r.n}</b> ${"⭐".repeat(r.star)}<br>${r.t}</div>`).join('');
+}
+renderBooks(); updateCount();
+</script>
+</body>
+</html>
